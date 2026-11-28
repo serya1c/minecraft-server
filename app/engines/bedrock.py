@@ -57,6 +57,7 @@ class BedrockEngine(BaseEngine):
                 "max-players=10\nonline-mode=true\nallow-list=true\n"
                 "player-idle-timeout=30\nview-distance=32\ntick-distance=4\n"
                 "level-name=worlds/Bedrock level\nserver-port=19132\n"
+                "server-udp-ports=19132\n"
                 "server-portv6=19133\n", encoding="utf-8")
 
     # --- запуск ---
