@@ -1,0 +1,16 @@
+.git
+.gitignore
+.github
+.env
+tests
+docs
+*.md
+__pycache__
+**/__pycache__
+*.py[cod]
+.venv
+venv
+data
+*.tar.gz
+*.log
+.DS_Store

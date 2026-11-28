@@ -1,0 +1,70 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'Dockerfile'
+      - 'compose.yaml'
+      - '.dockerignore'
+      - '.github/workflows/deploy.yml'
+
+# Один деплой за раз: ранер и каталог /data/minecraft-server общие.
+concurrency:
+  group: crafthearth-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Сборка и запуск на HASTRII
+    runs-on: [self-hosted, valheim]
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Обновить /data/minecraft-server
+        run: |
+          set -eu
+          DIR=/data/minecraft-server
+          mkdir -p "$(dirname "$DIR")"
+          if [ -d "$DIR/.git" ]; then
+            git -C "$DIR" fetch --prune origin main
+            git -C "$DIR" checkout -f -B main origin/main
+          elif [ -d "$DIR" ] && [ -n "$(ls -A "$DIR" 2>/dev/null || true)" ]; then
+            echo "::error::$DIR существует и не является git-репозиторием — освободите каталог вручную"
+            exit 1
+          else
+            rm -rf "$DIR"
+            git clone https://github.com/serya1c/minecraft-server.git "$DIR"
+          fi
+          git -C "$DIR" log --oneline -1
+
+      - name: docker compose up
+        working-directory: /data/minecraft-server
+        run: docker compose -f compose.yaml up -d --build --remove-orphans
+
+      - name: Проверить панель
+        working-directory: /data/minecraft-server
+        run: |
+          set -eu
+          PORT="${PANEL_PORT:-8093}"
+          for i in $(seq 1 40); do
+            if curl -fsS --max-time 3 "http://127.0.0.1:${PORT}/health"; then
+              echo
+              echo "панель отвечает на /health"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "::error::панель не ответила на /health за 120 секунд"
+          docker compose -f compose.yaml logs --tail=100 minecraft || true
+          exit 1
+
+      - name: docker compose ps
+        working-directory: /data/minecraft-server
+        run: docker compose -f compose.yaml ps
