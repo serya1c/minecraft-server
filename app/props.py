@@ -4,7 +4,7 @@ COMMON = {
     "max-players": {"type": "int", "label": "Максимум игроков", "help": "Сколько игроков одновременно может быть на сервере.", "min": 1, "max": 100},
     "gamemode": {"type": "choice", "label": "Режим игры", "choices": ["survival", "creative", "adventure"], "help": "Правила по умолчанию для новых игроков."},
     "difficulty": {"type": "choice", "label": "Сложность", "choices": ["peaceful", "easy", "normal", "hard"], "help": "Влияет на мобов, голод и урон."},
-    "online-mode": {"type": "bool", "label": "Проверять аккаунты", "help": "Выключите, если играете без лицензии: сервер перестанет проверять вход через Xbox Live / Mojang."},
+    "online-mode": {"type": "bool", "label": "Требовать вход через Microsoft", "help": "Включено — сервер проверяет аккаунт Xbox Live и не пускает без лицензии. Выключите, если играете на нелицензионных клиентах."},
 }
 
 BEDROCK = {
