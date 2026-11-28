@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мир Minecraft — CraftHearth</title>
+<meta name="color-scheme" content="dark light">
+<script>try{var t=localStorage.getItem('ch-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">
+    <span class="logo" aria-hidden="true">◈</span>
+    <span class="brand-text">
+      <span class="brand-name">CraftHearth</span>
+      <span class="brand-sub">мир на своём сервере</span>
+    </span>
+  </a>
+  <div class="topbar-actions">
+    <button class="icon-btn" id="themeBtn" type="button" title="Сменить тему" aria-label="Сменить тему">☾</button>
+    <a class="btn ghost small" href="/admin">Панель</a>
+  </div>
+</header>
+
+<main class="landing">
+  <section class="hero" aria-labelledby="worldTitle">
+    <div class="hero-top">
+      <span class="chip accent" id="engineChip">Minecraft</span>
+      <span class="online-pill is-off" id="onlinePill"><span class="dot off" id="statusDot"></span><span id="statusText">Проверяем статус…</span></span>
+    </div>
+    <h1 id="worldTitle">Загрузка…</h1>
+    <p class="hero-sub" id="worldSub">Секунду — узнаём, как дела у мира.</p>
+
+    <div class="addr-box">
+      <span class="addr-label">Адрес подключения</span>
+      <span class="addr-value" id="addrValue">—</span>
+      <div class="addr-actions">
+        <button class="btn primary small" id="copyBtn" type="button">Скопировать</button>
+      </div>
+    </div>
+    <div class="player-chips" id="playerChips" hidden></div>
+  </section>
+
+  <section class="card" aria-labelledby="howtoTitle">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title" id="howtoTitle">Как подключиться</h2>
+        <p class="card-sub" id="howtoSub">Инструкция для выбранного движка.</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="howto" id="howto"></div>
+    </div>
+  </section>
+
+  <section class="card" id="offlineCard" hidden>
+    <div class="card-body">
+      <div class="notice warn">
+        <span class="n-icon" aria-hidden="true">⏻</span>
+        <span id="offlineText">Сервер сейчас выключен. Загляните позже или попросите администратора запустить его в панели.</span>
+      </div>
+    </div>
+  </section>
+
+  <p class="footer-note">
+    <span>CraftHearth · панель на своём железе</span>
+    <span><a href="/admin">Панель управления</a></span>
+  </p>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var els = {
+    chip: document.getElementById('engineChip'),
+    dot: document.getElementById('statusDot'),
+    pill: document.getElementById('onlinePill'),
+    status: document.getElementById('statusText'),
+    title: document.getElementById('worldTitle'),
+    sub: document.getElementById('worldSub'),
+    addr: document.getElementById('addrValue'),
+    copy: document.getElementById('copyBtn'),
+    chips: document.getElementById('playerChips'),
+    howto: document.getElementById('howto'),
+    howtoSub: document.getElementById('howtoSub'),
+    offlineCard: document.getElementById('offlineCard'),
+    offlineText: document.getElementById('offlineText')
+  };
+  var state = null;
+
+  var themeBtn = document.getElementById('themeBtn');
+  function syncThemeBtn() {
+    var light = document.documentElement.dataset.theme === 'light';
+    themeBtn.textContent = light ? '☀' : '☾';
+    themeBtn.title = light ? 'Тёмная тема' : 'Светлая тема';
+  }
+  themeBtn.addEventListener('click', function () {
+    var next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('ch-theme', next); } catch (e) {}
+    syncThemeBtn();
+  });
+  syncThemeBtn();
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function engineName(e) {
+    return e === 'java' ? 'Java Edition' : e === 'bedrock' ? 'Bedrock Edition' : 'Minecraft';
+  }
+
+  function address(s) {
+    var host = (s.public_host || '').trim();
+    if (!host) return '';
+    var port = s.port || (s.server && s.server.port);
+    if (!port) return host;
+    return host + ':' + port;
+  }
+
+  function renderInstructions(engine) {
+    if (engine === 'java') {
+      els.howtoSub.textContent = 'Для ПК-версии Minecraft Java Edition.';
+      els.howto.innerHTML =
+        '<div class="howto-item"><span class="howto-num"></span><span>Запустите Minecraft Java Edition той же версии, что и сервер.</span></div>' +
+        '<div class="howto-item"><span class="howto-num"></span><span>Откройте <strong>Сетевая игра → Добавить сервер</strong>.</span></div>' +
+        '<div class="howto-item"><span class="howto-num"></span><span>В поле «Адрес сервера» вставьте адрес выше — порт указывается через двоеточие.</span></div>' +
+        '<div class="howto-item"><span class="howto-num"></span><span>Нажмите «Готово» и заходите в мир. Если не пускает — проверьте, что вы в whitelist.</span></div>';
+    } else {
+      els.howtoSub.textContent = 'Для телефона, планшета, консоли или Windows 10/11.';
+      els.howto.innerHTML =
+        '<div class="howto-item"><span class="howto-num"></span><span>Откройте Minecraft и нажмите <strong>Играть</strong>.</span></div>' +
+        '<div class="howto-item"><span class="howto-num"></span><span>Перейдите на вкладку <strong>Серверы → Добавить сервер</strong>.</span></div>' +
+        '<div class="howto-item"><span class="howto-num"></span><span>В поле «Адрес сервера» вставьте адрес выше. Порт Minecraft подставит сам, если он стандартный.</span></div>' +
+        '<div class="howto-item"><span class="howto-num"></span><span>Сохраните и нажмите на сервер в списке. Если не подключается — проверьте, что играете на той же версии.</span></div>';
+    }
+  }
+
+  function render(s) {
+    state = s;
+    var configured = !!s.configured;
+    var srv = s.server || {};
+    var engine = s.engine || srv.engine || 'bedrock';
+    var running = !!srv.running;
+    var players = Array.isArray(srv.players) ? srv.players : [];
+
+    els.title.textContent = s.name || (configured ? 'Мир Minecraft' : 'Мир ещё не создан');
+    els.chip.textContent = engineName(engine);
+
+    if (!configured) {
+      els.sub.textContent = 'Администратор ещё не настроил сервер. Загляните чуть позже.';
+      els.addr.textContent = '—';
+      els.copy.disabled = true;
+      els.pill.className = 'online-pill is-off';
+      els.dot.className = 'dot off';
+      els.status.textContent = 'Не настроен';
+      els.chips.hidden = true;
+      els.offlineCard.hidden = true;
+      els.howto.innerHTML = '<div class="empty"><div class="empty-title">Пока нечего подключать</div><div class="empty-text">Когда мир создадут, здесь появятся адрес и инструкция.</div></div>';
+      els.howtoSub.textContent = 'Инструкция появится после настройки.';
+      return;
+    }
+
+    els.sub.textContent = running
+      ? (players.length
+        ? 'Сервер открыт — заходите, вас уже ждут.'
+        : 'Сервер открыт. Заходите первым!')
+      : 'Сервер сейчас спит. Как только его запустят, вы сможете подключиться.';
+
+    var addr = address(s);
+    els.addr.textContent = addr || 'Адрес пока не указан';
+    els.copy.disabled = !addr;
+
+    els.pill.className = 'online-pill ' + (running ? 'is-on' : 'is-off');
+    els.dot.className = 'dot ' + (running ? 'on' : 'off');
+    els.status.textContent = running
+      ? 'Онлайн · ' + players.length + ' ' + plural(players.length, 'игрок', 'игрока', 'игроков')
+      : 'Офлайн';
+
+    els.chips.hidden = !running || !players.length;
+    els.chips.innerHTML = players.slice(0, 12).map(function (p) {
+      return '<span class="player-chip">' + esc(p.name || p.id || 'игрок') + '</span>';
+    }).join('');
+
+    els.offlineCard.hidden = running;
+    if (!running) {
+      els.offlineText.textContent = 'Сервер сейчас выключен. Загляните позже или попросите администратора запустить его в панели.';
+    }
+
+    renderInstructions(engine);
+  }
+
+  function plural(n, one, few, many) {
+    var m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return one;
+    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+    return many;
+  }
+
+  function fail() {
+    els.title.textContent = 'Сервер недоступен';
+    els.sub.textContent = 'Не удалось получить данные панели. Проверьте соединение — страница обновится сама.';
+    els.status.textContent = 'Нет связи';
+    els.pill.className = 'online-pill is-off';
+    els.dot.className = 'dot off';
+    els.addr.textContent = '—';
+    els.copy.disabled = true;
+  }
+
+  var copyDefault = 'Скопировать';
+  els.copy.addEventListener('click', function () {
+    var text = els.addr.textContent;
+    if (!text || text === '—') return;
+    copyText(text).then(function () {
+      els.copy.textContent = 'Скопировано ✓';
+      setTimeout(function () { els.copy.textContent = copyDefault; }, 1800);
+    }).catch(function () {
+      els.copy.textContent = 'Скопируйте вручную';
+      setTimeout(function () { els.copy.textContent = copyDefault; }, 2600);
+    });
+  });
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      ok ? resolve() : reject(new Error('copy failed'));
+    });
+  }
+
+  function load() {
+    fetch('/api/state', { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(render)
+      .catch(fail);
+  }
+
+  load();
+  setInterval(load, 10000);
+})();
+</script>
+</body>
+</html>

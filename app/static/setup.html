@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Первый запуск — CraftHearth</title>
+<meta name="color-scheme" content="dark light">
+<script>try{var t=localStorage.getItem('ch-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <span class="brand">
+    <span class="logo" aria-hidden="true">◈</span>
+    <span class="brand-text">
+      <span class="brand-name">CraftHearth</span>
+      <span class="brand-sub">свой сервер Minecraft</span>
+    </span>
+  </span>
+  <div class="topbar-actions">
+    <button class="icon-btn" id="themeBtn" type="button" title="Сменить тему" aria-label="Сменить тему">☾</button>
+  </div>
+</header>
+
+<main class="wizard">
+  <div class="wizard-head">
+    <h1>Создадим ваш мир</h1>
+    <p>Три шага: название и пароль, адрес для игроков, запуск. Займёт меньше минуты.</p>
+  </div>
+
+  <div class="wizard-steps" id="wizardSteps" aria-label="Шаги настройки">
+    <div class="wstep active" data-step-ind="1"><span class="num">1</span><span class="label">Мир и доступ</span></div>
+    <div class="wstep" data-step-ind="2"><span class="num">2</span><span class="label">Адрес для игроков</span></div>
+    <div class="wstep" data-step-ind="3"><span class="num">3</span><span class="label">Проверка и запуск</span></div>
+  </div>
+
+  <form class="card wizard-card" id="setupForm" novalidate>
+    <!-- Шаг 1 -->
+    <section class="step active" data-step="1">
+      <h2>Мир и доступ</h2>
+      <p class="step-intro">Название увидят игроки в списке серверов. Пароль защищает панель управления.</p>
+
+      <div class="field">
+        <label for="worldName">Название мира</label>
+        <input class="input" id="worldName" name="name" type="text" maxlength="64" placeholder="Например, Уютная долина" autocomplete="off" required>
+        <p class="hint">Можно поменять позже в настройках панели.</p>
+      </div>
+
+      <div class="field">
+        <label for="adminPassword">Пароль администратора</label>
+        <input class="input" id="adminPassword" name="password" type="password" minlength="8" placeholder="Минимум 8 символов" autocomplete="new-password" required>
+        <p class="hint">Нужен для входа в панель. Мы не храним его в открытом виде — запомните или сохраните в менеджере паролей.</p>
+      </div>
+
+      <div class="field">
+        <span class="field-head"><span style="font-size:13px;font-weight:550">Движок сервера</span></span>
+        <div class="engine-grid" role="radiogroup" aria-label="Движок сервера">
+          <label class="engine-card selected" data-engine="bedrock">
+            <input type="radio" name="engine" value="bedrock" checked>
+            <span class="engine-title"><span class="emoji" aria-hidden="true">📱</span> Bedrock</span>
+            <span class="engine-desc">Телефоны, планшеты, Xbox, Switch и Windows 10/11. Подключение по адресу и порту, лаунчер не нужен.</span>
+            <span class="engine-tags"><span class="tag">UDP 19132</span><span class="tag">Проще для друзей</span></span>
+          </label>
+          <label class="engine-card" data-engine="java">
+            <input type="radio" name="engine" value="java">
+            <span class="engine-title"><span class="emoji" aria-hidden="true">🖥️</span> Java</span>
+            <span class="engine-desc">ПК-версия с лаунчером (Windows, macOS, Linux). Нужен клиент Java Edition той же версии — зато доступны моды и плагины.</span>
+            <span class="engine-tags"><span class="tag">TCP 25565</span><span class="tag">Моды и плагины</span></span>
+          </label>
+        </div>
+        <p class="hint">Выбор можно изменить позже только пересозданием сервера — выбирайте под устройства друзей.</p>
+      </div>
+
+      <p class="form-error" id="step1Error" hidden></p>
+
+      <div class="wizard-nav">
+        <span class="spacer"></span>
+        <button class="btn primary" type="button" data-next="2">Далее →</button>
+      </div>
+    </section>
+
+    <!-- Шаг 2 -->
+    <section class="step" data-step="2">
+      <h2>Адрес для игроков</h2>
+      <p class="step-intro">Этот адрес вы дадите друзьям. Порт подставится автоматически — менять нужно, только если он занят.</p>
+
+      <div class="field">
+        <label for="publicHost">Адрес сервера</label>
+        <input class="input" id="publicHost" name="public_host" type="text" placeholder="play.mydomain.ru или 203.0.113.10" autocomplete="off" spellcheck="false" required>
+        <p class="hint">Домен или внешний IP этой машины. Убедитесь, что порт проброшен на роутере и открыт в фаерволе.</p>
+      </div>
+
+      <div class="field">
+        <label for="serverPort">Порт</label>
+        <input class="input" id="serverPort" name="port" type="number" inputmode="numeric" min="1" max="65535" step="1" value="19132" required>
+        <p class="hint" id="portHint">Bedrock работает по UDP, стандартный порт — 19132.</p>
+      </div>
+
+      <p class="form-error" id="step2Error" hidden></p>
+
+      <div class="wizard-nav">
+        <button class="btn ghost" type="button" data-back="1">← Назад</button>
+        <button class="btn primary" type="button" data-next="3">Далее →</button>
+      </div>
+    </section>
+
+    <!-- Шаг 3 -->
+    <section class="step" data-step="3">
+      <h2>Всё готово</h2>
+      <p class="step-intro">Проверьте данные и создайте мир. Сервер можно будет запустить сразу из панели.</p>
+
+      <div class="summary" id="summary"></div>
+
+      <div class="notice">
+        <span class="n-icon" aria-hidden="true">ℹ</span>
+        <span>После создания откроется панель. Пароль понадобится при каждом входе — в браузере он не сохраняется.</span>
+      </div>
+
+      <p class="form-error" id="step3Error" hidden></p>
+
+      <div class="wizard-nav">
+        <button class="btn ghost" type="button" data-back="2">← Назад</button>
+        <button class="btn primary" type="submit" id="createBtn">Создать мир</button>
+      </div>
+    </section>
+  </form>
+
+  <p class="footer-note"><span>CraftHearth · панель на вашем железе</span><span>Уже есть мир? <a href="/admin">Войти в панель</a></span></p>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var DEFAULT_PORTS = { bedrock: 19132, java: 25565 };
+  var ENGINE_LABEL = { bedrock: 'Bedrock (BDS)', java: 'Java (Paper)' };
+  var form = document.getElementById('setupForm');
+  var steps = Array.prototype.slice.call(document.querySelectorAll('.step'));
+  var inds = Array.prototype.slice.call(document.querySelectorAll('.wstep'));
+  var worldName = document.getElementById('worldName');
+  var password = document.getElementById('adminPassword');
+  var publicHost = document.getElementById('publicHost');
+  var port = document.getElementById('serverPort');
+  var portHint = document.getElementById('portHint');
+  var summary = document.getElementById('summary');
+  var createBtn = document.getElementById('createBtn');
+  var current = 1;
+  var portTouched = false;
+  var submitting = false;
+
+  /* тема */
+  var themeBtn = document.getElementById('themeBtn');
+  function syncThemeBtn() {
+    var light = document.documentElement.dataset.theme === 'light';
+    themeBtn.textContent = light ? '☀' : '☾';
+    themeBtn.title = light ? 'Тёмная тема' : 'Светлая тема';
+  }
+  themeBtn.addEventListener('click', function () {
+    var next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('ch-theme', next); } catch (e) {}
+    syncThemeBtn();
+  });
+  syncThemeBtn();
+
+  function engine() {
+    var checked = form.querySelector('input[name="engine"]:checked');
+    return checked ? checked.value : 'bedrock';
+  }
+
+  function showError(id, msg) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = msg || '';
+    el.hidden = !msg;
+  }
+
+  function setStep(n) {
+    current = n;
+    steps.forEach(function (s) { s.classList.toggle('active', Number(s.dataset.step) === n); });
+    inds.forEach(function (ind) {
+      var k = Number(ind.dataset.stepInd);
+      ind.classList.toggle('active', k === n);
+      ind.classList.toggle('done', k < n);
+      ind.setAttribute('aria-current', k === n ? 'step' : 'false');
+    });
+    if (n === 3) renderSummary();
+    var focusable = steps[n - 1].querySelector('input:not([type=radio]), button');
+    if (focusable) focusable.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function validateStep1() {
+    var name = worldName.value.trim();
+    if (name.length < 2) {
+      showError('step1Error', 'Придумайте название мира — хотя бы два символа.');
+      worldName.focus();
+      return false;
+    }
+    if (password.value.length < 8) {
+      showError('step1Error', 'Пароль короче 8 символов. Сервер не примет такой.');
+      password.focus();
+      return false;
+    }
+    showError('step1Error', '');
+    return true;
+  }
+
+  function validateStep2() {
+    var host = publicHost.value.trim();
+    if (!host) {
+      showError('step2Error', 'Укажите адрес, по которому друзья будут подключаться.');
+      publicHost.focus();
+      return false;
+    }
+    if (/\s/.test(host) || /^https?:\/\//i.test(host)) {
+      showError('step2Error', 'Нужен только адрес без пробелов и без http:// — например, play.mydomain.ru');
+      publicHost.focus();
+      return false;
+    }
+    var p = Number(port.value);
+    if (!Number.isInteger(p) || p < 1 || p > 65535) {
+      showError('step2Error', 'Порт должен быть числом от 1 до 65535.');
+      port.focus();
+      return false;
+    }
+    showError('step2Error', '');
+    return true;
+  }
+
+  function renderSummary() {
+    var addr = publicHost.value.trim() + ':' + port.value;
+    summary.innerHTML =
+      '<div class="summary-row"><span class="k">Название</span><span class="v">' + esc(worldName.value.trim()) + '</span></div>' +
+      '<div class="summary-row"><span class="k">Движок</span><span class="v">' + esc(ENGINE_LABEL[engine()]) + '</span></div>' +
+      '<div class="summary-row"><span class="k">Адрес</span><span class="v mono">' + esc(addr) + '</span></div>' +
+      '<div class="summary-row"><span class="k">Протокол</span><span class="v">' + (engine() === 'bedrock' ? 'UDP' : 'TCP') + '</span></div>';
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* выбор движка */
+  form.querySelectorAll('.engine-card').forEach(function (card) {
+    card.addEventListener('click', function () {
+      var radio = card.querySelector('input');
+      if (!radio.checked) radio.checked = true;
+      syncEngine();
+    });
+  });
+  function syncEngine() {
+    var e = engine();
+    form.querySelectorAll('.engine-card').forEach(function (card) {
+      card.classList.toggle('selected', card.dataset.engine === e);
+    });
+    if (!portTouched) port.value = DEFAULT_PORTS[e];
+    portHint.textContent = e === 'bedrock'
+      ? 'Bedrock работает по UDP, стандартный порт — 19132.'
+      : 'Java работает по TCP, стандартный порт — 25565.';
+  }
+  port.addEventListener('input', function () { portTouched = true; });
+
+  /* навигация */
+  form.addEventListener('click', function (ev) {
+    var next = ev.target.closest('[data-next]');
+    var back = ev.target.closest('[data-back]');
+    if (next) {
+      var n = Number(next.dataset.next);
+      if (n === 2 && !validateStep1()) return;
+      if (n === 3 && !validateStep2()) return;
+      setStep(n);
+    }
+    if (back) setStep(Number(back.dataset.back));
+  });
+
+  inds.forEach(function (ind) {
+    ind.addEventListener('click', function () {
+      var target = Number(ind.dataset.stepInd);
+      if (target >= current) return;
+      setStep(target);
+    });
+  });
+
+  /* отправка */
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    if (submitting) return;
+    if (!validateStep1()) { setStep(1); return; }
+    if (!validateStep2()) { setStep(2); return; }
+    showError('step3Error', '');
+    submitting = true;
+    createBtn.disabled = true;
+    createBtn.innerHTML = '<span class="loading" aria-hidden="true"></span> Создаём мир…';
+
+    var payload = {
+      name: worldName.value.trim(),
+      password: password.value,
+      engine: engine(),
+      public_host: publicHost.value.trim(),
+      port: Number(port.value)
+    };
+
+    fetch('/api/setup', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) throw new Error(data.error || 'Не удалось создать мир (код ' + res.status + ')');
+        return data;
+      });
+    }).then(function () {
+      window.location.assign('/admin');
+    }).catch(function (err) {
+      submitting = false;
+      createBtn.disabled = false;
+      createBtn.textContent = 'Создать мир';
+      var msg = err && err.message ? err.message : 'Сеть недоступна. Проверьте соединение и попробуйте снова.';
+      if (err && err.name === 'TypeError') msg = 'Не удалось связаться с панелью. Сервер запущен?';
+      showError('step3Error', msg);
+    });
+  });
+
+  /* начальные значения */
+  var hostGuess = location.hostname;
+  if (hostGuess && hostGuess !== 'localhost' && hostGuess !== '127.0.0.1' && hostGuess !== '::1') {
+    publicHost.value = hostGuess;
+  }
+  worldName.value = 'Мой мир';
+  syncEngine();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CraftHearth — панель</title>
+<meta name="color-scheme" content="dark light">
+<script>try{var t=localStorage.getItem('ch-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">
+    <span class="logo" aria-hidden="true">◈</span>
+    <span class="brand-text">
+      <span class="brand-name" id="brandName">CraftHearth</span>
+      <span class="brand-sub" id="brandSub">панель сервера</span>
+    </span>
+  </a>
+
+  <div class="topbar-status">
+    <span class="dot off" id="statusDot" aria-hidden="true"></span>
+    <span id="statusText">Загрузка…</span>
+    <span class="chip" id="versionChip" hidden></span>
+  </div>
+
+  <div class="topbar-actions">
+    <button class="icon-btn" id="themeBtn" type="button" title="Сменить тему" aria-label="Сменить тему">☾</button>
+    <a class="btn ghost small" href="/" target="_blank" rel="noopener">Страница для игроков</a>
+    <button class="btn ghost small" id="logoutBtn" type="button">Выйти</button>
+  </div>
+</header>
+
+<div class="banner" id="netBanner" hidden>
+  <span aria-hidden="true">⚠</span>
+  <span>Нет связи с панелью. Пробуем переподключиться…</span>
+</div>
+
+<nav class="tabs" role="tablist" aria-label="Разделы панели">
+  <button class="tab active" type="button" role="tab" data-tab="overview" aria-selected="true">Обзор</button>
+  <button class="tab" type="button" role="tab" data-tab="console" aria-selected="false">Консоль</button>
+  <button class="tab" type="button" role="tab" data-tab="settings" aria-selected="false">Настройки</button>
+  <button class="tab" type="button" role="tab" data-tab="players" aria-selected="false">Игроки</button>
+  <button class="tab" type="button" role="tab" data-tab="backups" aria-selected="false">Бэкапы</button>
+  <button class="tab" type="button" role="tab" data-tab="tasks" aria-selected="false">Задачи</button>
+  <button class="tab" type="button" role="tab" data-tab="updates" aria-selected="false">Обновления</button>
+</nav>
+
+<main class="page">
+  <section class="panel-section active" data-panel="overview" role="tabpanel" aria-label="Обзор">
+    <div id="overviewBody" class="stack">
+      <div class="card pad"><div class="loading"></div> <span class="muted small">Загружаем состояние сервера…</span></div>
+    </div>
+  </section>
+
+  <section class="panel-section" data-panel="console" role="tabpanel" aria-label="Консоль">
+    <div class="card console-card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Консоль сервера</div>
+          <div class="card-sub" id="consoleSub">Журнал обновляется каждые 3 секунды</div>
+        </div>
+        <div class="card-actions">
+          <button class="btn ghost small" type="button" data-act="console-reload">Обновить</button>
+          <button class="btn ghost small" type="button" data-act="console-clear">Очистить вид</button>
+        </div>
+      </div>
+      <div class="console-body">
+        <div class="log" id="consoleLog" role="log" aria-live="polite">
+          <div class="log-line sys">Загружаем журнал…</div>
+        </div>
+        <form class="console-form" id="consoleForm" autocomplete="off">
+          <label class="sr-only" for="consoleInput">Команда для сервера</label>
+          <input class="input" id="consoleInput" name="command" type="text" placeholder="Команда без / — например: say Привет, list, whitelist add Steve" spellcheck="false">
+          <button class="btn primary" type="submit">Отправить</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel-section" data-panel="settings" role="tabpanel" aria-label="Настройки">
+    <div id="settingsBody" class="stack">
+      <div class="card pad"><div class="loading"></div> <span class="muted small">Загружаем настройки…</span></div>
+    </div>
+  </section>
+
+  <section class="panel-section" data-panel="players" role="tabpanel" aria-label="Игроки">
+    <div id="playersBody" class="stack">
+      <div class="card pad"><div class="loading"></div> <span class="muted small">Загружаем игроков…</span></div>
+    </div>
+  </section>
+
+  <section class="panel-section" data-panel="backups" role="tabpanel" aria-label="Бэкапы">
+    <div id="backupsBody" class="stack">
+      <div class="card pad"><div class="loading"></div> <span class="muted small">Загружаем список копий…</span></div>
+    </div>
+  </section>
+
+  <section class="panel-section" data-panel="tasks" role="tabpanel" aria-label="Задачи">
+    <div id="tasksBody" class="stack">
+      <div class="card pad"><div class="loading"></div> <span class="muted small">Загружаем расписание…</span></div>
+    </div>
+  </section>
+
+  <section class="panel-section" data-panel="updates" role="tabpanel" aria-label="Обновления">
+    <div id="updatesBody" class="stack">
+      <div class="card pad"><div class="loading"></div> <span class="muted small">Проверяем версии…</span></div>
+    </div>
+  </section>
+</main>
+
+<div class="login-screen" id="loginScreen" hidden>
+  <form class="login-card" id="loginForm">
+    <span class="logo" aria-hidden="true">◈</span>
+    <div>
+      <h1>Вход в панель</h1>
+      <p class="hint">Введите пароль администратора, чтобы управлять сервером.</p>
+    </div>
+    <div class="field">
+      <label for="loginPassword">Пароль</label>
+      <input class="input" id="loginPassword" name="password" type="password" autocomplete="current-password" required>
+    </div>
+    <p class="form-error" id="loginError" hidden></p>
+    <button class="btn primary block" type="submit" id="loginBtn">Войти</button>
+  </form>
+</div>
+
+<div class="toast-wrap" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<dialog class="confirm" id="confirmDialog">
+  <h3 id="confirmTitle">Подтвердите действие</h3>
+  <p id="confirmText"></p>
+  <div class="dialog-actions">
+    <button class="btn ghost" type="button" id="confirmCancel">Отмена</button>
+    <button class="btn danger-solid" type="button" id="confirmOk">Подтвердить</button>
+  </div>
+</dialog>
+
+<script src="/static/app.js" defer></script>
+</body>
+</html>
