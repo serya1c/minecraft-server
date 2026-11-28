@@ -43,6 +43,12 @@ class App:
             self.packs = PackManager(self.engine)
             if cfg.get("port"):
                 self.engine.default_port = int(cfg["port"])
+            if cfg.get("autostart", True) and self.engine.is_installed():
+                try:
+                    self.engine.start()
+                    self.event("start", "сервер поднят автоматически после старта панели")
+                except Exception as exc:
+                    self.event("error", f"автостарт: {exc}")
 
     # --- события ---
     def event(self, kind, message):
@@ -257,8 +263,12 @@ class Handler(BaseHTTPRequestHandler):
                 if not app.engine:
                     return self.send_json({"error": "сервер не настроен"}, 400)
                 if action == "start":
+                    app.panel.config["autostart"] = True
+                    app.panel.save()
                     return self.send_json({"result": app.engine.start()})
                 if action == "stop":
+                    app.panel.config["autostart"] = False
+                    app.panel.save()
                     return self.send_json({"result": app.engine.stop()})
                 if action == "restart":
                     app.engine.stop()
