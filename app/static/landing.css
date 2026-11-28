@@ -1365,3 +1365,6 @@ html[data-theme="light"] .toast {
   .stars::after { animation: none; }
   .mc-btn, .toast, .theme-toggle { transition: none; }
 }
+
+.site-foot .foot-community { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.site-foot .foot-community:hover { color: var(--gold, #fcfc54); }
