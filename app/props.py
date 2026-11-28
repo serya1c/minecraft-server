@@ -8,7 +8,6 @@ COMMON = {
 }
 
 BEDROCK = {
-    "server-name": {"type": "str", "label": "Название мира", "help": "Так сервер выглядит в списке миров у игроков."},
     "level-name": {"type": "str", "label": "Папка мира", "help": "Каталог сохранения мира внутри сервера."},
     "allow-cheats": {"type": "bool", "label": "Разрешить читы", "help": "Команды вида /gamemode и /give для операторов и всех игроков."},
     "allow-list": {"type": "bool", "label": "Только по списку", "help": "Пускать только игроков из allowlist."},

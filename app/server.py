@@ -43,12 +43,29 @@ class App:
             self.packs = PackManager(self.engine)
             if cfg.get("port"):
                 self.engine.default_port = int(cfg["port"])
+            self.sync_name()
             if cfg.get("autostart", True) and self.engine.is_installed():
                 try:
                     self.engine.start()
                     self.event("start", "сервер поднят автоматически после старта панели")
                 except Exception as exc:
                     self.event("error", f"автостарт: {exc}")
+
+    def sync_name(self):
+        """Имя мира — единый источник правды: panel.json:name."""
+        name = (self.panel.config.get("name") or "").strip()
+        if not name or not self.engine:
+            return
+        try:
+            props = self.engine.read_props()
+        except Exception:
+            return
+        key = "server-name" if self.engine.kind == "bedrock" else "motd"
+        if props.get(key) != name:
+            try:
+                self.engine.write_props({key: name})
+            except Exception:
+                pass
 
     def address(self):
         cfg = self.panel.config
@@ -378,6 +395,8 @@ class Handler(BaseHTTPRequestHandler):
                     app.event("settings", f"обновлено свойств: {len(changes)}")
                 if data.get("panel"):
                     app.panel.update_setting(**data["panel"])
+                    if "name" in data["panel"]:
+                        app.sync_name()
                 return self.send_json({"ok": True, "changed": list(changes)})
             return self.send_json({"error": "нет такого метода"}, 404)
         except ValueError as exc:
