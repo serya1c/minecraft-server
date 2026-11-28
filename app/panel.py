@@ -68,7 +68,7 @@ class Panel:
         self.save()
 
     def update_setting(self, **kw):
-        for k in ("name", "public_host", "port", "motd", "description"):
+        for k in ("name", "public_host", "port", "motd", "description", "discord_url"):
             if k in kw and kw[k] is not None:
                 self.config[k] = kw[k]
         self.save()

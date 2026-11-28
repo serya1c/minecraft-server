@@ -738,6 +738,12 @@
       '<div class="hint">Показывается в шапке панели и на странице для игроков.</div></div>' +
       '<div class="field"><label for="panelHost">Публичный адрес</label>' +
       '<input class="input" id="panelHost" type="text" data-panel="public_host" value="' + esc(panel.public_host || '') + '" placeholder="play.example.com">' +
+      '<div class="field"><label for="panelDescription">Описание для игроков</label>' +
+      '<textarea class="input" id="panelDescription" rows="3" data-panel="description" placeholder="Пара слов о мире">' + esc(panel.description || '') + '</textarea>' +
+      '<p class="help">Показывается на публичной странице для игроков.</p></div>' +
+      '<div class="field"><label for="panelDiscord">Discord</label>' +
+      '<input class="input" id="panelDiscord" type="url" data-panel="discord_url" value="' + esc(panel.discord_url || '') + '" placeholder="https://discord.gg/...">' +
+      '<p class="help">Необязательно. Ссылка появится на странице для игроков.</p></div>' +
       '<div class="hint">Домен или IP, по которому игроки подключаются к серверу.</div></div>' +
       '</div></div></div>' +
 
@@ -788,7 +794,9 @@
     }
     var panel = {
       name: $('#panelName', form).value.trim(),
-      public_host: $('#panelHost', form).value.trim()
+      public_host: $('#panelHost', form).value.trim(),
+      description: ($('#panelDescription', form) || {}).value ? $('#panelDescription', form).value.trim() : '',
+      discord_url: ($('#panelDiscord', form) || {}).value ? $('#panelDiscord', form).value.trim() : ''
     };
     btn.disabled = true;
     btn.textContent = 'Сохраняем…';

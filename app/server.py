@@ -50,6 +50,46 @@ class App:
                 except Exception as exc:
                     self.event("error", f"автостарт: {exc}")
 
+    def address(self):
+        cfg = self.panel.config
+        host = (cfg.get("public_host") or "").strip()
+        port = cfg.get("port") or (self.engine.default_port if self.engine else None)
+        if not host:
+            return ""
+        if not port:
+            return host
+        return f"{host}:{port}"
+
+    def render_landing(self):
+        import html as _html
+        path = STATIC / "landing.html"
+        if not path.exists():
+            return "<!doctype html><meta charset=utf-8><title>CraftHearth</title><p>Страница ещё не готова."
+        page = path.read_text(encoding="utf-8")
+        cfg = self.panel.config
+        discord = (cfg.get("discord_url") or "").strip()
+        discord_html = ""
+        if discord:
+            safe = _html.escape(discord, quote=True)
+            discord_html = (f'<a class="button" href="{safe}" target="_blank" rel="noopener noreferrer">'
+                            'Мы в Discord</a>')
+        engine = cfg.get("engine") or ""
+        label = {"bedrock": "Bedrock Edition", "java": "Java Edition"}.get(engine, "Minecraft")
+        values = {
+            "SITE_TITLE": _html.escape(cfg.get("name") or "Наш мир"),
+            "SITE_DESCRIPTION": _html.escape(cfg.get("description") or ""),
+            "SITE_URL": "https://" + (cfg.get("public_host") or "localhost"),
+            "ADDRESS": _html.escape(self.address()),
+            "ENGINE_LABEL": label,
+            "PROTOCOL": (self.engine.protocol if self.engine else ""),
+            "DISCORD_LINK": discord_html,
+        }
+        for key, value in values.items():
+            page = page.replace("{{" + key + "}}", value)
+        import re
+        page = re.sub(r"\{\{[A-Z_]+\}\}", "", page)
+        return page
+
     # --- события ---
     def event(self, kind, message):
         rec = {"ts": int(time.time()), "kind": kind, "message": message}
@@ -89,6 +129,9 @@ class App:
             "public_host": cfg.get("public_host"),
             "port": cfg.get("port") or (self.engine.default_port if self.engine else None),
             "protocol": self.engine.protocol if self.engine else None,
+            "description": cfg.get("description") or "",
+            "discord_url": cfg.get("discord_url") or "",
+            "address": self.address(),
         }
         if self.engine:
             st = self.engine.status()
@@ -127,6 +170,15 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         for k, v in (headers or {}).items():
             self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def send_html(self, text: str, status=200):
+        body = text.encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-cache")
         self.end_headers()
         self.wfile.write(body)
 
@@ -169,10 +221,10 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/state":
                 return self.send_json(app.state(authed=require_auth(self)))
             if not require_auth(self):
-                if path in ("/", "/admin", "/index.html"):
-                    target = "landing.html" if not app.panel.configured else "admin.html"
-                    if path == "/admin" and not app.panel.configured:
-                        target = "setup.html"
+                if path == "/":
+                    return self.send_html(app.render_landing())
+                if path in ("/admin", "/index.html"):
+                    target = "admin.html" if app.panel.configured else "setup.html"
                     return self.send_file(STATIC / target)
                 if path.startswith("/static/") or path in ("/app.js", "/style.css", "/setup.js", "/landing.js"):
                     rel = path.lstrip("/")
@@ -198,7 +250,9 @@ class Handler(BaseHTTPRequestHandler):
                     "props": app.engine.read_props(),
                     "schema": schema(app.engine.kind),
                     "panel": {"name": app.panel.config.get("name"),
-                              "public_host": app.panel.config.get("public_host")},
+                              "public_host": app.panel.config.get("public_host"),
+                              "description": app.panel.config.get("description") or "",
+                              "discord_url": app.panel.config.get("discord_url") or ""},
                 })
             if path == "/api/players":
                 return self.send_json(self.players_payload())

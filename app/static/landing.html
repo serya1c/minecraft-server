@@ -3,260 +3,361 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Мир Minecraft — CraftHearth</title>
+<title>{{SITE_TITLE}} — Minecraft-мир</title>
+<meta name="description" content="{{SITE_DESCRIPTION}}">
 <meta name="color-scheme" content="dark light">
-<script>try{var t=localStorage.getItem('ch-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<meta name="theme-color" content="#0b1224">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{SITE_TITLE}}">
+<meta property="og:description" content="{{SITE_DESCRIPTION}}">
+<meta property="og:url" content="{{SITE_URL}}">
+<link rel="canonical" href="{{SITE_URL}}">
+<script>try{var t=localStorage.getItem('ch-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
 <link rel="preload" href="/static/fonts/pressstart2p-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/pixelifysans-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/landing.css">
 </head>
-<body>
-<header class="topbar">
-  <a class="brand" href="/">
-    <span class="logo" aria-hidden="true">◈</span>
-    <span class="brand-text">
-      <span class="brand-name">CraftHearth</span>
-      <span class="brand-sub">мир на своём сервере</span>
-    </span>
-  </a>
-  <div class="topbar-actions">
-    <button class="icon-btn" id="themeBtn" type="button" title="Сменить тему" aria-label="Сменить тему">☾</button>
-    <a class="btn ghost small" href="/admin">Панель</a>
+<body data-engine-label="{{ENGINE_LABEL}}">
+
+<a class="skip-link" href="#main">Перейти к содержимому</a>
+
+<div class="sky" aria-hidden="true">
+  <span class="orb orb-sun"></span>
+  <span class="orb orb-moon"></span>
+  <span class="stars"></span>
+</div>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="brand" href="/" aria-label="{{SITE_TITLE}} — на главную">
+      <span class="brand-block" aria-hidden="true"></span>
+      <span class="brand-text">
+        <span class="brand-name">{{SITE_TITLE}}</span>
+        <span class="brand-sub">Minecraft-мир</span>
+      </span>
+    </a>
+
+    <nav class="site-nav" aria-label="Разделы страницы">
+      <a href="#about">О мире</a>
+      <a href="#connect">Как подключиться</a>
+      <a href="#faq">Вопросы</a>
+    </nav>
+
+    <div class="head-actions">
+      <button class="theme-toggle" id="themeBtn" type="button" aria-label="Переключить тему" title="Переключить тему">
+        <span class="theme-icon" id="themeIcon" aria-hidden="true">☾</span>
+      </button>
+      <a class="keeper-link" href="/admin">Вход для хранителя</a>
+    </div>
   </div>
 </header>
 
-<main class="landing">
-  <section class="hero" aria-labelledby="worldTitle">
-    <div class="hero-top">
-      <span class="chip accent" id="engineChip">Minecraft</span>
-      <span class="online-pill is-off" id="onlinePill"><span class="dot off" id="statusDot"></span><span id="statusText">Проверяем статус…</span></span>
-    </div>
-    <h1 id="worldTitle">Загрузка…</h1>
-    <p class="hero-sub" id="worldSub">Секунду — узнаём, как дела у мира.</p>
+<main id="main">
 
-    <div class="addr-box">
-      <span class="addr-label">Адрес подключения</span>
-      <span class="addr-value" id="addrValue">—</span>
-      <div class="addr-actions">
-        <button class="btn primary small" id="copyBtn" type="button">Скопировать</button>
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">
+          <span class="eyebrow-block" aria-hidden="true"></span>
+          <span>Minecraft · <span id="heroEdition">{{ENGINE_LABEL}}</span></span>
+        </p>
+
+        <h1 id="heroTitle">
+          <span class="hero-line hero-line-top">Заходи в мир</span>
+          <span class="hero-line hero-line-accent">{{SITE_TITLE}}</span>
+        </h1>
+
+        <p class="hero-desc js-description" id="heroDesc">{{SITE_DESCRIPTION}}</p>
+
+        <div class="hero-actions">
+          <a class="mc-btn mc-btn-primary" href="#connect">Как подключиться</a>
+          <button class="mc-btn js-copy" type="button" data-copy-label="Скопировать адрес">
+            <span class="btn-ico" aria-hidden="true"></span>
+            <span class="btn-text">Скопировать адрес</span>
+          </button>
+        </div>
+
+        <p class="hero-status" aria-live="polite">
+          <span class="pill" id="heroPill"><span class="pill-dot" id="heroDot" aria-hidden="true"></span><span id="heroStatusText">Проверяем мир…</span></span>
+          <span class="dot-sep" aria-hidden="true">·</span>
+          <span id="heroPlayers">— игроков</span>
+          <span class="dot-sep" aria-hidden="true">·</span>
+          <span id="heroVersion">версия —</span>
+        </p>
       </div>
+
+      <aside class="hero-card" aria-label="Адрес сервера">
+        <div class="card-top">
+          <span class="card-label">Адрес подключения</span>
+          <span class="proto" id="protoBadge">{{PROTOCOL}}</span>
+        </div>
+        <code class="addr" id="addressValue">{{ADDRESS}}</code>
+        <button class="mc-btn mc-btn-small js-copy" type="button" data-copy-label="Скопировать">
+          <span class="btn-ico" aria-hidden="true"></span>
+          <span class="btn-text">Скопировать</span>
+        </button>
+        <p class="card-hint" id="addrHint">Добавьте этот адрес в список серверов Minecraft.</p>
+        <ul class="player-chips" id="playerList" aria-label="Сейчас в мире" hidden></ul>
+      </aside>
     </div>
-    <div class="player-chips" id="playerChips" hidden></div>
   </section>
 
-  <section class="card" aria-labelledby="howtoTitle">
-    <div class="card-head">
-      <div>
-        <h2 class="card-title" id="howtoTitle">Как подключиться</h2>
-        <p class="card-sub" id="howtoSub">Инструкция для выбранного движка.</p>
+  <section class="status-strip" aria-label="Состояние мира">
+    <div class="wrap status-grid">
+      <div class="stat">
+        <span class="stat-key">Статус</span>
+        <strong class="stat-val" id="statStatus">Проверяем…</strong>
       </div>
-    </div>
-    <div class="card-body">
-      <div class="howto" id="howto"></div>
+      <div class="stat">
+        <span class="stat-key">Игроков в мире</span>
+        <strong class="stat-val" id="statPlayers">—</strong>
+      </div>
+      <div class="stat">
+        <span class="stat-key">Версия сервера</span>
+        <strong class="stat-val stat-val-mono" id="statVersion">—</strong>
+      </div>
+      <div class="stat">
+        <span class="stat-key">Издание</span>
+        <strong class="stat-val" id="statEdition">{{ENGINE_LABEL}}</strong>
+      </div>
     </div>
   </section>
 
-  <section class="card" id="offlineCard" hidden>
-    <div class="card-body">
-      <div class="notice warn">
-        <span class="n-icon" aria-hidden="true">⏻</span>
-        <span id="offlineText">Сервер сейчас выключен. Загляните позже или попросите администратора запустить его в панели.</span>
+  <section class="section" id="about" aria-labelledby="aboutTitle">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="kicker">Мир</p>
+        <h2 id="aboutTitle">О мире</h2>
+      </header>
+
+      <div class="about-grid">
+        <div class="about-text">
+          <p>Здесь можно просто играть: исследовать пещеры и биомы, строить базу, собирать друзей на вечерние забеги. Мир живёт на своём сервере — заходите, когда удобно, прогресс остаётся на месте.</p>
+          <p>Никаких «сезонных вайпов» без предупреждения и платных проходок: адрес один, правила простые — уважайте чужие постройки и не ломайте то, что строили другие.</p>
+          <p>Сервер работает круглосуточно и не закрывается на ночь: стройте, исследуйте, возвращайтесь к своим сундукам в любое время.</p>
+          <ul class="tags" aria-label="Чем заняться в мире">
+            <li class="tag tag-grass">Исследуй</li>
+            <li class="tag tag-gold">Строй</li>
+            <li class="tag tag-diamond">Играй с друзьями</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature">
+          <span class="feature-ico" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="48" height="48" shape-rendering="crispEdges" focusable="false">
+              <rect x="1" y="1" width="14" height="14" fill="#6b3f1d"/>
+              <rect x="1" y="1" width="14" height="5" fill="#5b8731"/>
+              <rect x="1" y="1" width="14" height="1" fill="#7fb238"/>
+              <rect x="1" y="2" width="14" height="1" fill="#8fc247"/>
+              <rect x="2" y="3" width="3" height="2" fill="#4c7526"/>
+              <rect x="9" y="2" width="4" height="2" fill="#a8d95c"/>
+              <rect x="3" y="7" width="2" height="2" fill="#8b5a2b"/>
+              <rect x="8" y="9" width="2" height="2" fill="#8b5a2b"/>
+              <rect x="11" y="7" width="2" height="2" fill="#57341a"/>
+              <rect x="5" y="11" width="2" height="2" fill="#57341a"/>
+              <rect x="1" y="1" width="1" height="14" fill="#3f2410"/>
+              <rect x="14" y="1" width="1" height="14" fill="#3f2410"/>
+            </svg>
+          </span>
+          <h3>Живой мир</h3>
+          <p>Пещеры, деревни, биомы и ночные мобы — всё как в обычном Minecraft, только на общем сервере.</p>
+        </article>
+
+        <article class="feature">
+          <span class="feature-ico" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="48" height="48" shape-rendering="crispEdges" focusable="false">
+              <rect x="3" y="1" width="9" height="2" fill="#b9c0cc"/>
+              <rect x="2" y="3" width="13" height="2" fill="#8b909c"/>
+              <rect x="2" y="5" width="3" height="2" fill="#8b909c"/>
+              <rect x="11" y="5" width="3" height="2" fill="#8b909c"/>
+              <rect x="3" y="1" width="2" height="1" fill="#e3e8f2"/>
+              <rect x="4" y="7" width="2" height="2" fill="#8b5a2b"/>
+              <rect x="5" y="9" width="2" height="2" fill="#8b5a2b"/>
+              <rect x="6" y="11" width="2" height="2" fill="#8b5a2b"/>
+              <rect x="7" y="13" width="2" height="2" fill="#6b3f1d"/>
+              <rect x="8" y="5" width="2" height="2" fill="#8b5a2b"/>
+              <rect x="9" y="3" width="2" height="2" fill="#8b5a2b"/>
+            </svg>
+          </span>
+          <h3>Строй что угодно</h3>
+          <p>От землянки на берегу до города в горах. Сервер не ограничивает фантазию — только здравый смысл соседей.</p>
+        </article>
+
+        <article class="feature">
+          <span class="feature-ico" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="48" height="48" shape-rendering="crispEdges" focusable="false">
+              <rect x="2" y="2" width="3" height="2" fill="#ff6a5e"/>
+              <rect x="3" y="4" width="4" height="2" fill="#e8352b"/>
+              <rect x="7" y="2" width="3" height="2" fill="#ff6a5e"/>
+              <rect x="7" y="4" width="4" height="2" fill="#e8352b"/>
+              <rect x="3" y="6" width="8" height="2" fill="#c2181a"/>
+              <rect x="4" y="8" width="6" height="1" fill="#c2181a"/>
+              <rect x="5" y="9" width="4" height="1" fill="#9c0f13"/>
+              <rect x="6" y="10" width="2" height="1" fill="#9c0f13"/>
+              <rect x="7" y="11" width="1" height="1" fill="#9c0f13"/>
+              <rect x="3" y="2" width="1" height="1" fill="#ffb3ad"/>
+            </svg>
+          </span>
+          <h3>Играй с друзьями</h3>
+          <p>Один адрес для всех: позвал друга — он добавил сервер в список и уже в мире, без модов и установок.</p>
+        </article>
       </div>
     </div>
   </section>
 
-  <p class="footer-note">
-    <span>CraftHearth · панель на своём железе</span>
-    <span><a href="/admin">Панель управления</a></span>
-  </p>
+  <section class="section section-alt" id="connect" aria-labelledby="connectTitle">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="kicker">Подключение</p>
+        <h2 id="connectTitle">Как подключиться</h2>
+        <p class="section-sub">Три шага — и вы в мире. Издание: <span id="connectEdition">{{ENGINE_LABEL}}</span>.</p>
+      </header>
+
+      <div class="address-banner">
+        <div class="address-banner-main">
+          <span class="card-label">Адрес сервера</span>
+          <code class="addr addr-lg" id="addressValueLarge">{{ADDRESS}}</code>
+        </div>
+        <button class="mc-btn mc-btn-primary js-copy" type="button" data-copy-label="Скопировать адрес">
+          <span class="btn-ico" aria-hidden="true"></span>
+          <span class="btn-text">Скопировать адрес</span>
+        </button>
+      </div>
+
+      <div class="variant is-active" id="variantBedrock" data-variant="bedrock">
+        <ol class="steps">
+          <li class="step">
+            <span class="step-num" aria-hidden="true">1</span>
+            <div class="step-body">
+              <h3>Откройте Minecraft Bedrock Edition</h3>
+              <p>Windows 10/11, Xbox или телефон — подойдёт любая версия Bedrock. Войдите в аккаунт Microsoft (Xbox Live).</p>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step-num" aria-hidden="true">2</span>
+            <div class="step-body">
+              <h3>«Играть» → «Серверы» → «Добавить сервер»</h3>
+              <p>Прокрутите список серверов вниз и нажмите «Добавить сервер». Откроется форма с двумя полями.</p>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step-num" aria-hidden="true">3</span>
+            <div class="step-body">
+              <h3>Введите адрес и порт</h3>
+              <p>В поле «Адрес сервера» вставьте <code class="inline-addr">{{ADDRESS}}</code>, порт Minecraft подставит сам, если он стандартный. Сохраните и нажмите на сервер в списке.</p>
+            </div>
+          </li>
+        </ol>
+        <button class="mc-btn js-copy" type="button" data-copy-label="Скопировать адрес">
+          <span class="btn-ico" aria-hidden="true"></span>
+          <span class="btn-text">Скопировать адрес</span>
+        </button>
+      </div>
+
+      <div class="variant" id="variantJava" data-variant="java" hidden>
+        <ol class="steps">
+          <li class="step">
+            <span class="step-num" aria-hidden="true">1</span>
+            <div class="step-body">
+              <h3>Нужна Minecraft Java Edition</h3>
+              <p>Запустите клиент той же версии, что и на сервере (сейчас: <span class="js-server-version">—</span>). На Bedrock-клиенте этот сервер не откроется.</p>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step-num" aria-hidden="true">2</span>
+            <div class="step-body">
+              <h3>«Сетевая игра» → «Добавить сервер»</h3>
+              <p>В главном меню выберите «Сетевая игра», затем «Добавить сервер» (или «Прямое подключение»).</p>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step-num" aria-hidden="true">3</span>
+            <div class="step-body">
+              <h3>Вставьте адрес</h3>
+              <p>В поле «Адрес сервера» вставьте <code class="inline-addr">{{ADDRESS}}</code>. Если порт стандартный (25565), его можно не указывать. Нажмите «Готово» и заходите.</p>
+            </div>
+          </li>
+        </ol>
+        <button class="mc-btn js-copy" type="button" data-copy-label="Скопировать адрес">
+          <span class="btn-ico" aria-hidden="true"></span>
+          <span class="btn-text">Скопировать адрес</span>
+        </button>
+      </div>
+
+      <div class="notice">
+        <span class="notice-ico" aria-hidden="true">▲</span>
+        <div class="notice-body">
+          <strong>Версия клиента должна совпадать с сервером.</strong>
+          <p>Если игра пишет «Не удалось подключиться» или «Устаревший клиент» — обновите Minecraft до версии <span class="js-server-version">—</span>. Номер версии виден в углу главного меню игры.</p>
+        </div>
+      </div>
+
+      <div class="discord-slot" id="discordSlot">{{DISCORD_LINK}}</div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faqTitle">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="kicker">Вопросы</p>
+        <h2 id="faqTitle">Частые вопросы</h2>
+      </header>
+
+      <div class="faq">
+        <details class="faq-item">
+          <summary>Нужна ли лицензия?</summary>
+          <div class="faq-body">
+            <p>Отдельно покупать ничего не нужно: хватит аккаунта Microsoft (Xbox Live), под которым вы играете. Если вход не пускает — напишите хранителю мира, он подскажет, что проверить.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>Какой адрес вводить на Xbox?</summary>
+          <div class="faq-body">
+            <p>Тот же, что указан на этой странице: <code class="inline-addr">{{ADDRESS}}</code>. На консоли: «Играть» → «Серверы» → «Добавить сервер», адрес в первое поле. Для сетевой игры на Xbox нужен вход в Xbox Live.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>Почему не подключается — дело в версии?</summary>
+          <div class="faq-body">
+            <p>Чаще всего да. Клиент и сервер должны быть одной версии: сервер сейчас на <span class="js-server-version">—</span>. Обновите игру в магазине или лаунчере и попробуйте снова — иногда достаточно перезапустить клиент.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>Можно ли играть с телефона?</summary>
+          <div class="faq-body">
+            <p>Да, если мир на Bedrock Edition: версия для Android и iOS подключается к серверу так же, как на компьютере — через «Играть» → «Серверы» → «Добавить сервер». Нужен интернет и аккаунт Microsoft.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>Куда писать, если что-то сломалось?</summary>
+          <div class="faq-body">
+            <p>Хранителю мира — через Discord или при встрече в игре. Опишите, что произошло и что вы видели на экране: так проще починить.</p>
+            <div class="discord-slot" id="discordSlotFaq">{{DISCORD_LINK}}</div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
 </main>
 
-<script>
-(function () {
-  'use strict';
-  var els = {
-    chip: document.getElementById('engineChip'),
-    dot: document.getElementById('statusDot'),
-    pill: document.getElementById('onlinePill'),
-    status: document.getElementById('statusText'),
-    title: document.getElementById('worldTitle'),
-    sub: document.getElementById('worldSub'),
-    addr: document.getElementById('addrValue'),
-    copy: document.getElementById('copyBtn'),
-    chips: document.getElementById('playerChips'),
-    howto: document.getElementById('howto'),
-    howtoSub: document.getElementById('howtoSub'),
-    offlineCard: document.getElementById('offlineCard'),
-    offlineText: document.getElementById('offlineText')
-  };
-  var state = null;
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <div class="foot-left">
+      <span class="foot-brand">{{SITE_TITLE}}</span>
+      <span class="foot-note">сделано на CraftHearth</span>
+    </div>
+    <a class="keeper-link" href="/admin">Вход для хранителя</a>
+  </div>
+</footer>
 
-  var themeBtn = document.getElementById('themeBtn');
-  function syncThemeBtn() {
-    var light = document.documentElement.dataset.theme === 'light';
-    themeBtn.textContent = light ? '☀' : '☾';
-    themeBtn.title = light ? 'Тёмная тема' : 'Светлая тема';
-  }
-  themeBtn.addEventListener('click', function () {
-    var next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem('ch-theme', next); } catch (e) {}
-    syncThemeBtn();
-  });
-  syncThemeBtn();
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  }
-
-  function engineName(e) {
-    return e === 'java' ? 'Java Edition' : e === 'bedrock' ? 'Bedrock Edition' : 'Minecraft';
-  }
-
-  function address(s) {
-    var host = (s.public_host || '').trim();
-    if (!host) return '';
-    var port = s.port || (s.server && s.server.port);
-    if (!port) return host;
-    return host + ':' + port;
-  }
-
-  function renderInstructions(engine) {
-    if (engine === 'java') {
-      els.howtoSub.textContent = 'Для ПК-версии Minecraft Java Edition.';
-      els.howto.innerHTML =
-        '<div class="howto-item"><span class="howto-num"></span><span>Запустите Minecraft Java Edition той же версии, что и сервер.</span></div>' +
-        '<div class="howto-item"><span class="howto-num"></span><span>Откройте <strong>Сетевая игра → Добавить сервер</strong>.</span></div>' +
-        '<div class="howto-item"><span class="howto-num"></span><span>В поле «Адрес сервера» вставьте адрес выше — порт указывается через двоеточие.</span></div>' +
-        '<div class="howto-item"><span class="howto-num"></span><span>Нажмите «Готово» и заходите в мир. Если не пускает — проверьте, что вы в whitelist.</span></div>';
-    } else {
-      els.howtoSub.textContent = 'Для телефона, планшета, консоли или Windows 10/11.';
-      els.howto.innerHTML =
-        '<div class="howto-item"><span class="howto-num"></span><span>Откройте Minecraft и нажмите <strong>Играть</strong>.</span></div>' +
-        '<div class="howto-item"><span class="howto-num"></span><span>Перейдите на вкладку <strong>Серверы → Добавить сервер</strong>.</span></div>' +
-        '<div class="howto-item"><span class="howto-num"></span><span>В поле «Адрес сервера» вставьте адрес выше. Порт Minecraft подставит сам, если он стандартный.</span></div>' +
-        '<div class="howto-item"><span class="howto-num"></span><span>Сохраните и нажмите на сервер в списке. Если не подключается — проверьте, что играете на той же версии.</span></div>';
-    }
-  }
-
-  function render(s) {
-    state = s;
-    var configured = !!s.configured;
-    var srv = s.server || {};
-    var engine = s.engine || srv.engine || 'bedrock';
-    var running = !!srv.running;
-    var players = Array.isArray(srv.players) ? srv.players : [];
-
-    els.title.textContent = s.name || (configured ? 'Мир Minecraft' : 'Мир ещё не создан');
-    els.chip.textContent = engineName(engine);
-
-    if (!configured) {
-      els.sub.textContent = 'Администратор ещё не настроил сервер. Загляните чуть позже.';
-      els.addr.textContent = '—';
-      els.copy.disabled = true;
-      els.pill.className = 'online-pill is-off';
-      els.dot.className = 'dot off';
-      els.status.textContent = 'Не настроен';
-      els.chips.hidden = true;
-      els.offlineCard.hidden = true;
-      els.howto.innerHTML = '<div class="empty"><div class="empty-title">Пока нечего подключать</div><div class="empty-text">Когда мир создадут, здесь появятся адрес и инструкция.</div></div>';
-      els.howtoSub.textContent = 'Инструкция появится после настройки.';
-      return;
-    }
-
-    els.sub.textContent = running
-      ? (players.length
-        ? 'Сервер открыт — заходите, вас уже ждут.'
-        : 'Сервер открыт. Заходите первым!')
-      : 'Сервер сейчас спит. Как только его запустят, вы сможете подключиться.';
-
-    var addr = address(s);
-    els.addr.textContent = addr || 'Адрес пока не указан';
-    els.copy.disabled = !addr;
-
-    els.pill.className = 'online-pill ' + (running ? 'is-on' : 'is-off');
-    els.dot.className = 'dot ' + (running ? 'on' : 'off');
-    els.status.textContent = running
-      ? 'Онлайн · ' + players.length + ' ' + plural(players.length, 'игрок', 'игрока', 'игроков')
-      : 'Офлайн';
-
-    els.chips.hidden = !running || !players.length;
-    els.chips.innerHTML = players.slice(0, 12).map(function (p) {
-      return '<span class="player-chip">' + esc(p.name || p.id || 'игрок') + '</span>';
-    }).join('');
-
-    els.offlineCard.hidden = running;
-    if (!running) {
-      els.offlineText.textContent = 'Сервер сейчас выключен. Загляните позже или попросите администратора запустить его в панели.';
-    }
-
-    renderInstructions(engine);
-  }
-
-  function plural(n, one, few, many) {
-    var m10 = n % 10, m100 = n % 100;
-    if (m10 === 1 && m100 !== 11) return one;
-    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
-    return many;
-  }
-
-  function fail() {
-    els.title.textContent = 'Сервер недоступен';
-    els.sub.textContent = 'Не удалось получить данные панели. Проверьте соединение — страница обновится сама.';
-    els.status.textContent = 'Нет связи';
-    els.pill.className = 'online-pill is-off';
-    els.dot.className = 'dot off';
-    els.addr.textContent = '—';
-    els.copy.disabled = true;
-  }
-
-  var copyDefault = 'Скопировать';
-  els.copy.addEventListener('click', function () {
-    var text = els.addr.textContent;
-    if (!text || text === '—') return;
-    copyText(text).then(function () {
-      els.copy.textContent = 'Скопировано ✓';
-      setTimeout(function () { els.copy.textContent = copyDefault; }, 1800);
-    }).catch(function () {
-      els.copy.textContent = 'Скопируйте вручную';
-      setTimeout(function () { els.copy.textContent = copyDefault; }, 2600);
-    });
-  });
-
-  function copyText(text) {
-    if (navigator.clipboard && window.isSecureContext) {
-      return navigator.clipboard.writeText(text);
-    }
-    return new Promise(function (resolve, reject) {
-      var ta = document.createElement('textarea');
-      ta.value = text;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      var ok = false;
-      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-      document.body.removeChild(ta);
-      ok ? resolve() : reject(new Error('copy failed'));
-    });
-  }
-
-  function load() {
-    fetch('/api/state', { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
-      .then(function (res) {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.json();
-      })
-      .then(render)
-      .catch(fail);
-  }
-
-  load();
-  setInterval(load, 10000);
-})();
-</script>
+<script src="/static/landing.js" defer></script>
 </body>
 </html>
