@@ -7,6 +7,7 @@ services:
     ports:
       - "${PANEL_PORT:-8093}:${PANEL_PORT:-8093}"
       - "${BEDROCK_PORT:-19132}:19132/udp"
+      - "${BEDROCK_PORT:-19132}:19132/tcp"
       - "${JAVA_PORT:-25565}:25565"
       - "${RCON_PORT:-25575}:25575"
     environment:
